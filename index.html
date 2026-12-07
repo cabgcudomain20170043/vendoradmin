@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <meta name="theme-color" content="#131316" />
+    <meta name="theme-color" content="#020106" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -230,22 +230,22 @@
     <style>
         :root {
             /* Palette — flat charcoal dashboard (shared with VIP Check In) */
-            --app-bg: #131316;
-            --card-bg: rgba(28, 28, 34, 0.68);
-            --solid-bg: #1c1c22;
-            --modal-backdrop: linear-gradient(rgba(9, 9, 11, 0.4), rgba(9, 9, 11, 0.4)), #131316 url('https://db.cabgcu.com/brand/va-bg.jpg') center / cover no-repeat;
-            --sidebar-bg: rgba(22, 22, 26, 0.6);
-            --highlight-bg: rgba(255, 255, 255, 0.1);
-            --inset-bg: rgba(12, 12, 16, 0.45);
-            --accent-blue: #2563eb;
-            --accent-blue-hover: #1d4ed8;
-            --accent-purple: #8b5cf6;
+            --app-bg: #020106;
+            --card-bg: #16161c;
+            --solid-bg: #1a1a22;
+            --modal-backdrop: rgba(2, 1, 6, 0.72);
+            --sidebar-bg: rgba(14, 14, 19, 0.92);
+            --highlight-bg: #292935;
+            --inset-bg: #1c1c24;
+            --accent-blue: #6c3bf5;
+            --accent-blue-hover: #7c4dff;
+            --accent-purple: #7c4dff;
             --accent-pink: #ec4899;
             --text-main: #ffffff;
             --text-muted: #9ca3af;
-            --text-dim: #71717a;
-            --line: rgba(39, 39, 42, 0.8);
-            --line-strong: #3f3f46;
+            --text-dim: #6b7280;
+            --line: #2a2a35;
+            --line-strong: #3f3f50;
 
             /* Semantic */
             --success-text: #4ade80;
@@ -265,8 +265,8 @@
             --border-light: var(--line);
             --border-medium: var(--line-strong);
             --brand-primary: var(--accent-purple);
-            --brand-primary-hover: #60a5fa;
-            --brand-primary-light: rgba(139, 92, 246, 0.12);
+            --brand-primary-hover: var(--accent-blue);
+            --brand-primary-light: rgba(124, 77, 255, 0.12);
             --gradient-accent: var(--accent-blue);
             --gradient-purple: var(--accent-blue);
             --gradient-success: #16a34a;
@@ -294,7 +294,7 @@
             --shadow-card: 0 10px 25px rgba(0, 0, 0, 0.15);
             --shadow-color: rgba(0, 0, 0, 0.5);
             --toast-bg: #ffffff;
-            --modal-bg: rgba(28, 28, 34, 0.62);
+            --modal-bg: #16161c;
             --loader-bg: #222228;
             --text-inverse: #000000;
             --radius-card: var(--radius-xl);
@@ -321,13 +321,37 @@
             overflow-x: hidden;
         }
 
-        /* Page background photo. A fixed layer (not background-attachment: fixed) so it
-           also stays put on iPhone; the tint keeps text on top readable. */
+        /* Page background — same night gradient + slow ocean waves as the Timesheet. A fixed
+           layer (not background-attachment: fixed) so it also stays put on iPhone, sized to
+           100lvh so no strip shows when the browser bars shrink while scrolling. */
         #bg-container {
-            position: fixed; inset: 0; z-index: -1; pointer-events: none;
-            background: #131316 url('https://db.cabgcu.com/brand/va-bg.jpg') center / cover no-repeat;
+            position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh;
+            z-index: -1; pointer-events: none; overflow: hidden;
+            background-color: #020106;
+            background-image: linear-gradient(180deg, #000000 0%, #03020a 38%, #130830 70%, #381b9e 92%, #6d3df0 100%);
         }
-        #bg-container::after { content: ''; position: absolute; inset: 0; background: rgba(19, 19, 22, 0.25); }
+        .wave-track { position: absolute; left: 0; bottom: -8%; width: 200%; will-change: transform; }
+        .wave-1 { height: 58vh; min-height: 360px; filter: blur(48px); opacity: 0.72; animation: oceanDrift 24s linear infinite; }
+        .wave-2 { height: 46vh; min-height: 290px; bottom: -10%; filter: blur(36px); opacity: 0.8; animation: oceanDriftReverse 18s linear infinite; }
+        .wave-3 { height: 34vh; min-height: 220px; bottom: -12%; filter: blur(28px); opacity: 0.88; animation: oceanDrift 13s linear infinite; }
+        .wave-swell { width: 100%; height: 100%; will-change: transform; }
+        .wave-swell svg { width: 100%; height: 100%; display: block; }
+        .swell-1 { animation: oceanSwell 9s ease-in-out infinite; }
+        .swell-2 { animation: oceanSwell 7s ease-in-out infinite -3s; }
+        .swell-3 { animation: oceanSwell 5.5s ease-in-out infinite -1.5s; }
+        @keyframes oceanDrift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+        @keyframes oceanDriftReverse { from { transform: translate3d(-50%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+        @keyframes oceanSwell { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-22px) scaleY(1.07); } }
+        @media (prefers-reduced-motion: reduce) { .wave-track, .wave-swell { animation: none; } }
+        /* Touch devices: fade the bottom edge to near-black so iOS Safari tints its toolbar dark. */
+        .bar-tint { display: none; }
+        @media (hover: none) and (pointer: coarse) {
+            .bar-tint {
+                display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: -1; pointer-events: none;
+                height: calc(env(safe-area-inset-bottom, 0px) + 90px);
+                background: linear-gradient(180deg, rgba(2, 1, 6, 0) 0%, rgba(2, 1, 6, 0.85) 55%, #020106 85%);
+            }
+        }
 
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
@@ -474,7 +498,7 @@
         .scan-stat { background: var(--inset-bg); border: 1px solid var(--line); padding: 16px 24px; border-radius: var(--radius-lg); flex: 1; min-width: 140px; text-align: left; }
         .scan-stat .l { font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 6px; }
         .scan-stat .n { font-size: 28px; font-weight: 700; display: block; line-height: 1; color: var(--success-text); }
-        .scan-stat.blue .n { color: #60a5fa; }
+        .scan-stat.blue .n { color: #b69cff; }
 
         /* ── MAIL (Gmail inbox via Apps Script) ── */
         .mail-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
@@ -621,7 +645,7 @@
         .clickable-row.dragging td { opacity: 0.4 !important; }
         .clickable-row.drag-over td { border-top: 2px solid var(--accent-purple) !important; background: var(--brand-primary-light) !important; }
 
-        .group-tag { display: inline-block; font-size: 12px; font-weight: 500; color: #c4b5fd; background: rgba(139, 92, 246, 0.12); padding: 3px 9px; border-radius: 6px; }
+        .group-tag { display: inline-block; font-size: 12px; font-weight: 500; color: #c4b5fd; background: rgba(124, 77, 255, 0.12); padding: 3px 9px; border-radius: 6px; }
         .power-tag { display: inline-block; font-size: 12px; font-weight: 500; color: var(--warning-text); background: var(--warning-bg); padding: 3px 9px; border-radius: 6px; margin-top: 4px; }
 
         .action-wrapper { display: flex; align-items: center; justify-content: flex-end; gap: 4px; flex-wrap: nowrap; }
@@ -631,8 +655,8 @@
         .tag.green { color: var(--success-text); background: var(--success-bg); }
         .tag.yellow { color: var(--warning-text); background: var(--warning-bg); }
         .tag.red { color: var(--danger-text); background: var(--danger-bg); }
-        .tag.blue { color: #60a5fa; background: rgba(96, 165, 250, 0.1); }
-        .tag.purple { color: #c4b5fd; background: rgba(139, 92, 246, 0.12); }
+        .tag.blue { color: #b69cff; background: rgba(182, 156, 255, 0.1); }
+        .tag.purple { color: #c4b5fd; background: rgba(124, 77, 255, 0.12); }
 
         /* Vendor table — mirrors the check-in guest table */
         .name-cell { display: flex; align-items: center; gap: 12px; min-width: 0; }
@@ -663,7 +687,7 @@
         .status-select.approved { color: var(--success-text); background-color: var(--success-bg); }
         .status-select.review { color: var(--warning-text); background-color: var(--warning-bg); }
         .status-select.denied { color: var(--danger-text); background-color: var(--danger-bg); }
-        .status-select.new { color: #60a5fa; background-color: rgba(96, 165, 250, 0.1); }
+        .status-select.new { color: #b69cff; background-color: rgba(182, 156, 255, 0.1); }
 
         .btn-action.btn-checkin { padding: 4px 12px; font-size: 12px; font-weight: 500; white-space: nowrap; }
         .btn-action.btn-checkin.in { background: var(--success-bg); color: var(--success-text); }
@@ -792,7 +816,7 @@
         .gd-row .v { flex: 1; min-width: 0; font-size: 14px; font-weight: 500; text-align: right; overflow-wrap: anywhere; }
         .gd-row .v.empty { color: var(--text-dim); font-weight: 400; }
         .gd-row .v a { color: #fff; text-decoration: none; }
-        .gd-row .v a:hover { color: #60a5fa; }
+        .gd-row .v a:hover { color: #b69cff; }
         .gd-row.stack { flex-direction: column; align-items: stretch; gap: 6px; }
         .gd-row.stack .k { width: auto; }
         .gd-row.stack .v { text-align: left; white-space: pre-wrap; font-weight: 400; }
@@ -846,7 +870,7 @@
         /* AI Comment Specific Styles */
         .comment-card.ai-comment {
             background: var(--brand-primary-light);
-            border: 1px solid rgba(139, 92, 246, 0.3);
+            border: 1px solid rgba(124, 77, 255, 0.3);
         }
         .comment-author.ai-author {
             color: var(--brand-primary);
@@ -1258,7 +1282,7 @@
         .fb-pill:disabled { opacity: 0.3; cursor: not-allowed; }
         .fb-pill.fb-pill-danger { color: var(--danger-text); }
         .fb-pill.fb-pill-danger:hover { background: var(--danger-bg); }
-        .fb-pill.fb-pill-active { background: var(--brand-primary-light); color: #c4b5fd; border-color: rgba(139, 92, 246, 0.4); }
+        .fb-pill.fb-pill-active { background: var(--brand-primary-light); color: #c4b5fd; border-color: rgba(124, 77, 255, 0.4); }
         .fb-select {
             background: var(--inset-bg); border: 1px solid var(--line-strong); color: #e4e4e7;
             padding: 6px 28px 6px 12px; border-radius: 9999px; font: 500 12px var(--font-stack);
@@ -1334,7 +1358,7 @@
             font-family: inherit;
         }
         .rich-toolbar-btn:hover { color: #fff; }
-        .rich-toolbar-btn.active { background: var(--brand-primary-light); color: #c4b5fd; border-color: rgba(139, 92, 246, 0.4); }
+        .rich-toolbar-btn.active { background: var(--brand-primary-light); color: #c4b5fd; border-color: rgba(124, 77, 255, 0.4); }
         .rich-toolbar-sep {
             width: 1px;
             height: 20px;
@@ -1349,7 +1373,7 @@
             flex-shrink: 0;
         }
         .var-chip {
-            background: rgba(139, 92, 246, 0.12);
+            background: rgba(124, 77, 255, 0.12);
             border: 1px solid transparent;
             color: #c4b5fd;
             padding: 5px 12px;
@@ -1360,7 +1384,7 @@
             white-space: nowrap;
             flex-shrink: 0;
         }
-        .var-chip:hover { background: rgba(139, 92, 246, 0.22); }
+        .var-chip:hover { background: rgba(124, 77, 255, 0.22); }
         .var-chip.confirm { border-color: transparent; color: var(--success-text); background: var(--success-bg); }
         .var-chip.confirm:hover { background: rgba(74, 222, 128, 0.2); }
         .var-chip.decline { border-color: transparent; color: var(--danger-text); background: var(--danger-bg); }
@@ -1374,7 +1398,7 @@
             display: inline-block;
             background: #e8f4fd;
             border: 1px solid #b3d9f2;
-            color: #60a5fa;
+            color: #b69cff;
             padding: 1px 8px;
             border-radius: var(--radius-button);
             font-size: 0.78rem;
@@ -1473,7 +1497,18 @@
 </head>
 <body>
 
-<div id="bg-container"></div>
+<div id="bg-container" class="night-bg" aria-hidden="true">
+    <div class="wave-track wave-1"><div class="wave-swell swell-1">
+        <svg viewBox="0 0 2880 320" preserveAspectRatio="none"><path fill="#5c2ee0" d="M0 160 C180 60 540 60 720 160 C900 260 1260 260 1440 160 C1620 60 1980 60 2160 160 C2340 260 2700 260 2880 160 L2880 320 L0 320 Z"/></svg>
+    </div></div>
+    <div class="wave-track wave-2"><div class="wave-swell swell-2">
+        <svg viewBox="0 0 2880 320" preserveAspectRatio="none"><path fill="#9a6cff" d="M0 175 C180 75 540 75 720 175 C900 275 1260 275 1440 175 C1620 75 1980 75 2160 175 C2340 275 2700 275 2880 175 L2880 320 L0 320 Z"/></svg>
+    </div></div>
+    <div class="wave-track wave-3"><div class="wave-swell swell-3">
+        <svg viewBox="0 0 2880 320" preserveAspectRatio="none"><path fill="#ebe0ff" d="M0 190 C180 90 540 90 720 190 C900 290 1260 290 1440 190 C1620 90 1980 90 2160 190 C2340 290 2700 290 2880 190 L2880 320 L0 320 Z"/></svg>
+    </div></div>
+</div>
+<div class="bar-tint" aria-hidden="true"></div>
 <div id="loader"><div class="spinner"></div><span>LOADING</span></div>
 <div id="toast">Notification</div>
 
@@ -1522,7 +1557,7 @@
             <div class="mb-3"><input type="email" id="login-email" class="modern-input" placeholder="Email (Leave blank for Master Admin)" style="text-align: center;"></div>
             <div class="mb-3"><input type="password" id="login-password" class="modern-input" placeholder="Password" style="text-align: center;"></div>
             <button id="login-btn" onclick="handleLogin()" class="btn-action" style="width: 100%; padding: 15px; font-size: 1rem;">LOG IN</button>
-            <p style="margin-top: 15px; font-size: 0.85rem;"><a href="javascript:void(0)" onclick="toggleAuthMode('register')" style="color: #60a5fa; text-decoration: none;">Need a staff account? Sign up</a></p>
+            <p style="margin-top: 15px; font-size: 0.85rem;"><a href="javascript:void(0)" onclick="toggleAuthMode('register')" style="color: #b69cff; text-decoration: none;">Need a staff account? Sign up</a></p>
         </div>
 
         <div id="register-form" style="display: none;">
@@ -1867,7 +1902,7 @@
         </div>
         <label class="stat-label" id="smsBulkRecipLabel">Select Recipients</label>
         <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.85rem;">
-            <button onclick="document.querySelectorAll('.sms-bulk-cb').forEach(c => c.checked = true)" style="background:transparent; border:none; color:#60a5fa; cursor:pointer; font-weight:bold;">Select All</button>
+            <button onclick="document.querySelectorAll('.sms-bulk-cb').forEach(c => c.checked = true)" style="background:transparent; border:none; color:#b69cff; cursor:pointer; font-weight:bold;">Select All</button>
             <button onclick="document.querySelectorAll('.sms-bulk-cb').forEach(c => c.checked = false)" style="background:transparent; border:none; color:var(--text-muted); cursor:pointer;">Deselect All</button>
         </div>
         <div id="smsBulkList" style="max-height: 300px; overflow-y: auto; background: var(--card-bg); border: 0.5px solid var(--glass-border); border-radius: var(--radius-inner); margin-bottom: 20px;"></div>
@@ -1892,7 +1927,7 @@
 
         <label class="stat-label">2. Select Recipients</label>
         <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.85rem;">
-            <button onclick="toggleAllCheckboxes(true)" style="background:transparent; border:none; color:#60a5fa; cursor:pointer; font-weight:bold;">Select All</button>
+            <button onclick="toggleAllCheckboxes(true)" style="background:transparent; border:none; color:#b69cff; cursor:pointer; font-weight:bold;">Select All</button>
             <button onclick="toggleAllCheckboxes(false)" style="background:transparent; border:none; color:var(--text-muted); cursor:pointer;">Deselect All</button>
         </div>
         
@@ -1940,7 +1975,7 @@
             <button type="button" class="var-chip" onclick="richInsertVar('{{CONFIRM_DEADLINE}}', 'Confirm Deadline', 'customEmailRichEditor','customEmailBody')">Deadline</button>
             <button type="button" class="var-chip confirm" onclick="richInsertVar('{{CONFIRM_LINK}}', 'Confirm Link', 'customEmailRichEditor','customEmailBody')">Confirm Link</button>
             <button type="button" class="var-chip decline" onclick="richInsertVar('{{DECLINE_LINK}}', 'Decline Link', 'customEmailRichEditor','customEmailBody')">Decline Link</button>
-            <button type="button" class="var-chip" style="background:rgba(96, 165, 250,0.15); color:#60a5fa;" onclick="richInsertVar('{{POWER_CONFIRM_LINK}}', 'Confirm Power', 'customEmailRichEditor','customEmailBody')">Confirm Power</button>
+            <button type="button" class="var-chip" style="background:rgba(182, 156, 255,0.15); color:#b69cff;" onclick="richInsertVar('{{POWER_CONFIRM_LINK}}', 'Confirm Power', 'customEmailRichEditor','customEmailBody')">Confirm Power</button>
             <button type="button" class="var-chip" style="background:rgba(251, 191, 36,0.15); color:#fbbf24;" onclick="richInsertVar('{{POWER_DECLINE_LINK}}', 'No Power Needed', 'customEmailRichEditor','customEmailBody')">No Power Needed</button>
         </div>
 
@@ -1968,7 +2003,7 @@
 
         <label class="stat-label">5. Select Recipients</label>
         <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.85rem;">
-            <button onclick="toggleAllCustomEmailCheckboxes(true)" style="background:transparent; border:none; color:#60a5fa; cursor:pointer; font-weight:bold;">Select All</button>
+            <button onclick="toggleAllCustomEmailCheckboxes(true)" style="background:transparent; border:none; color:#b69cff; cursor:pointer; font-weight:bold;">Select All</button>
             <button onclick="toggleAllCustomEmailCheckboxes(false)" style="background:transparent; border:none; color:var(--text-muted); cursor:pointer;">Deselect All</button>
         </div>
         <input type="text" id="customEmailSearch" class="modern-input" placeholder="Search vendors by name..." style="margin-bottom:10px;" oninput="filterCustomEmailList()">
@@ -2061,7 +2096,7 @@
                 <div class="progress-ring" id="confirmRing"><div class="hole"><b id="countConfirmed">0</b><span>confirmed</span></div></div>
             </div>
             <div class="stat-grid">
-                <div><div class="k">New apps</div><div class="v"><span class="dot" style="background:#60a5fa"></span><span id="countInbox">0</span></div></div>
+                <div><div class="k">New apps</div><div class="v"><span class="dot" style="background:#b69cff"></span><span id="countInbox">0</span></div></div>
                 <div><div class="k">Needs review</div><div class="v"><span class="dot" style="background:var(--warning-text)"></span><span id="countReview">0</span></div></div>
                 <div><div class="k">Denied</div><div class="v"><span class="dot" style="background:var(--danger-text)"></span><span id="countDeniedSub">0</span></div></div>
                 <div><div class="k">Can't attend</div><div class="v"><span class="dot" style="background:var(--accent-pink)"></span><span id="countDeclined">0</span></div></div>
@@ -2138,7 +2173,7 @@
             </div>
 
             <!-- CAMERA QR SCANNER (mobile only) -->
-            <button id="startCameraBtn" onclick="startCameraScanner()" class="btn-action mobile-camera-btn" style="width:100%; margin-bottom:16px; padding:16px; font-size:1rem; background:rgba(139, 92, 246,0.12); border:1px solid rgba(139, 92, 246,0.35); color:#a78bfa;">
+            <button id="startCameraBtn" onclick="startCameraScanner()" class="btn-action mobile-camera-btn" style="width:100%; margin-bottom:16px; padding:16px; font-size:1rem; background:rgba(124, 77, 255,0.12); border:1px solid rgba(124, 77, 255,0.35); color:#a78bfa;">
                 📷 &nbsp;Scan QR Code with Camera
             </button>
             <div id="cameraScannerWrapper" style="display:none; margin-bottom:20px;">
@@ -2146,7 +2181,7 @@
                     <video id="qrVideo" style="width:100%; height:100%; object-fit:cover; display:block;" playsinline muted></video>
                     <canvas id="qrCanvas" style="display:none;"></canvas>
                     <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;">
-                        <div style="width:55%;aspect-ratio:1;border:2.5px solid rgba(139, 92, 246,0.9);border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,0.45);"></div>
+                        <div style="width:55%;aspect-ratio:1;border:2.5px solid rgba(124, 77, 255,0.9);border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,0.45);"></div>
                     </div>
                     <div id="qrStatusText" style="position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:0.82rem;color:#fff;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,0.9);">Scanning…</div>
                 </div>
@@ -2157,7 +2192,7 @@
             <div>
                 <label class="stat-label">Universal Search & Scanner</label>
                 <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0; margin-bottom: 10px;">Type a name to search manually, or simply point your barcode scanner here.</p>
-                <input type="text" id="unifiedCheckInInput" class="modern-input" placeholder="Ready to scan QR Code or type name..." style="text-align:center; font-size: 1.1rem; height: 56px; background: rgba(96, 165, 250, 0.05); border-color: rgba(96, 165, 250, 0.4);" autocomplete="off">
+                <input type="text" id="unifiedCheckInInput" class="modern-input" placeholder="Ready to scan QR Code or type name..." style="text-align:center; font-size: 1.1rem; height: 56px; background: rgba(182, 156, 255, 0.05); border-color: rgba(182, 156, 255, 0.4);" autocomplete="off">
                 <div id="unifiedCheckInResults" style="margin-top: 15px; max-height: 350px; overflow-y: auto;"></div>
             </div>
         </div>
@@ -2247,7 +2282,7 @@
                 </div>
                 <p id="revQuestionNote" style="margin:12px 0 0; color:var(--text-dim); font-size:13px;"></p>
                 <div class="stat-grid">
-                    <div><div class="k">Average per vendor</div><div class="v"><span class="dot" style="background:#60a5fa"></span><span id="revAvg">$0</span></div></div>
+                    <div><div class="k">Average per vendor</div><div class="v"><span class="dot" style="background:#b69cff"></span><span id="revAvg">$0</span></div></div>
                     <div><div class="k">Highest</div><div class="v"><span class="dot" style="background:var(--success-text)"></span><span id="revMax">$0</span></div></div>
                     <div><div class="k">Markets named</div><div class="v"><span class="dot" style="background:var(--accent-purple)"></span><span id="revMarketCount">0</span></div></div>
                     <div><div class="k">No amount given</div><div class="v"><span class="dot" style="background:var(--warning-text)"></span><span id="revSkipped">0</span></div></div>
@@ -2330,7 +2365,7 @@
             <div id="settings-tab-event" class="settings-section">
                 <!-- Form Access Controls -->
                 <div class="setup-card" style="margin-bottom:24px;">
-                    <div class="setup-card-glow" style="top:-70px; right:-70px; background: rgba(139, 92, 246,0.22);"></div>
+                    <div class="setup-card-glow" style="top:-70px; right:-70px; background: rgba(124, 77, 255,0.22);"></div>
                     <div class="setup-card-body">
                         <label class="stat-label" style="color:#fff; font-size:15px; font-weight:600; margin-bottom:6px; display:block;">Public form access <span style="color:var(--text-muted); font-weight:500;">(This Market Only)</span></label>
                         <p style="color:var(--text-muted); font-size:0.85rem; margin: 0 0 20px; max-width: 640px;">Override the automatic schedule to manually force the public application form open or closed for this specific market.</p>
@@ -2557,7 +2592,7 @@
                     <button type="button" class="var-chip" onclick="richInsertVar('{{CONFIRM_DEADLINE}}', 'Confirm Deadline')">Deadline</button>
                     <button type="button" class="var-chip confirm" onclick="richInsertVar('{{CONFIRM_LINK}}', 'Confirm Link')">Confirm Link</button>
                     <button type="button" class="var-chip decline" onclick="richInsertVar('{{DECLINE_LINK}}', 'Decline Link')">Decline Link</button>
-                    <button type="button" class="var-chip" style="background:rgba(96, 165, 250,0.15); color:#60a5fa;" onclick="richInsertVar('{{POWER_CONFIRM_LINK}}', 'Confirm Power')">Confirm Power</button>
+                    <button type="button" class="var-chip" style="background:rgba(182, 156, 255,0.15); color:#b69cff;" onclick="richInsertVar('{{POWER_CONFIRM_LINK}}', 'Confirm Power')">Confirm Power</button>
                     <button type="button" class="var-chip" style="background:rgba(251, 191, 36,0.15); color:#fbbf24;" onclick="richInsertVar('{{POWER_DECLINE_LINK}}', 'No Power Needed')">No Power Needed</button>
                 </div>
 
@@ -2980,8 +3015,8 @@
 
             if (isConfirming) {
                 msgDiv.innerHTML = `
-                    <div style="font-size: 5rem; color: #60a5fa; margin-bottom: 20px; text-shadow: 0 0 30px rgba(96, 165, 250, 0.4);">⚡</div>
-                    <h2 style="color:#60a5fa; margin-bottom: 15px; font-weight:800; font-size:2.2rem;">Power Confirmed!</h2>
+                    <div style="font-size: 5rem; color: #b69cff; margin-bottom: 20px; text-shadow: 0 0 30px rgba(182, 156, 255, 0.4);">⚡</div>
+                    <h2 style="color:#b69cff; margin-bottom: 15px; font-weight:800; font-size:2.2rem;">Power Confirmed!</h2>
                     <p style="color:var(--text-muted); font-size:1.1rem; max-width:400px; text-align:center;">Your power request has been confirmed. Please remember to bring your own extension cords to the market!</p>
                 `;
             } else {
@@ -4920,8 +4955,8 @@ async function fetchOpenRouterWithRetry(payload, { title = "CAB Admin System" } 
 
         if (forceLoading || aiAnalyzingSet.has(vendor.id)) {
             aiBox.innerHTML = `
-                <div style="display: flex; align-items: center; gap: 12px; color: #60a5fa; font-weight: 700; font-size: 0.9rem;">
-                    <div class="spinner" style="width:16px; height:16px; border-width:2px; border-top-color:#60a5fa;"></div>
+                <div style="display: flex; align-items: center; gap: 12px; color: #b69cff; font-weight: 700; font-size: 0.9rem;">
+                    <div class="spinner" style="width:16px; height:16px; border-width:2px; border-top-color:#b69cff;"></div>
                     Scanning Food License...
                 </div>
             `;
@@ -4934,10 +4969,10 @@ async function fetchOpenRouterWithRetry(payload, { title = "CAB Admin System" } 
             
             aiBox.innerHTML = `
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                    <div style="font-size: 0.75rem; color: #60a5fa; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 6px;">
+                    <div style="font-size: 0.75rem; color: #b69cff; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 6px;">
                         ✨ Auto-Scan
                     </div>
-                    <button onclick="forceAIRescan('${vendor.id}')" title="Force Rescan" style="background:none; border:none; color:#60a5fa; cursor:pointer; opacity:0.3; font-size:1.1rem; padding:0; transition:0.2s; line-height:1;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.3">↻</button>
+                    <button onclick="forceAIRescan('${vendor.id}')" title="Force Rescan" style="background:none; border:none; color:#b69cff; cursor:pointer; opacity:0.3; font-size:1.1rem; padding:0; transition:0.2s; line-height:1;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.3">↻</button>
                 </div>
                 <div style="padding: 12px 15px; border-radius: 16px; background: ${lBg}; border: 1px solid ${lBorder}; color: ${lColor}; font-size: 0.9rem; font-weight: 700;">
                     ${vendor.aiData.license_status}
@@ -4951,7 +4986,7 @@ async function fetchOpenRouterWithRetry(payload, { title = "CAB Admin System" } 
                     <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; display: flex; align-items: center; gap: 8px;">
                         ✨ Food License not scanned yet.
                     </div>
-                    <button onclick="forceAIRescan('${vendor.id}')" class="btn-action" style="padding: 6px 12px; font-size: 0.75rem; background: rgba(96, 165, 250, 0.2); color: #60a5fa; border: 1px solid rgba(96, 165, 250, 0.4);">Scan Now</button>
+                    <button onclick="forceAIRescan('${vendor.id}')" class="btn-action" style="padding: 6px 12px; font-size: 0.75rem; background: rgba(182, 156, 255, 0.2); color: #b69cff; border: 1px solid rgba(182, 156, 255, 0.4);">Scan Now</button>
                 </div>
             `;
             aiBox.style.display = 'block';
@@ -5476,7 +5511,7 @@ async function fetchOpenRouterWithRetry(payload, { title = "CAB Admin System" } 
 
             let foodBadge = '';
             if (isFoodLicense) foodBadge = '<span style="color: #fbbf24; font-weight: bold; font-size: 0.75rem;">[FOOD LICENSE]</span> ';
-            else if (isFoodCategory) foodBadge = '<span style="color: #60a5fa; font-weight: bold; font-size: 0.75rem;">[FOOD]</span> ';
+            else if (isFoodCategory) foodBadge = '<span style="color: #b69cff; font-weight: bold; font-size: 0.75rem;">[FOOD]</span> ';
 
             const powerBadge = v.needs_power === 'Yes' ? '<span style="color: #fde047; font-weight: bold; font-size: 0.75rem;">[POWER]</span> ' : '';
 
@@ -6857,7 +6892,7 @@ async function fetchOpenRouterWithRetry(payload, { title = "CAB Admin System" } 
         tbody.innerHTML = filtered.map(v => generateRowHtml(v)).join('');
     }
 
-    const VENDOR_AVATAR_COLORS = ['#8b5cf6', '#ec4899', '#2563eb', '#10b981', '#f59e0b', '#ef4444'];
+    const VENDOR_AVATAR_COLORS = ['#7c4dff', '#ec4899', '#9a6cff', '#10b981', '#f59e0b', '#ef4444'];
     function vendorAvatarColor(str) {
         return VENDOR_AVATAR_COLORS[[...(str || '')].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 0) % VENDOR_AVATAR_COLORS.length];
     }
@@ -7021,7 +7056,7 @@ async function fetchOpenRouterWithRetry(payload, { title = "CAB Admin System" } 
                             <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: bold;">${dupDate}</span>
                         </div>
                         ${diffText}
-                        <div style="margin-top: 10px; font-size: 0.8rem; font-weight: bold; color: #60a5fa;">Click to jump to this version ↗</div>
+                        <div style="margin-top: 10px; font-size: 0.8rem; font-weight: bold; color: #b69cff;">Click to jump to this version ↗</div>
                     </div>
                 `;
             });
@@ -7165,7 +7200,7 @@ async function fetchOpenRouterWithRetry(payload, { title = "CAB Admin System" } 
                 const hasAnswer = answer !== undefined && answer !== null && String(answer).trim() !== '';
                 let answerText = hasAnswer ? escapeHtml(String(answer)) : 'Not answered';
                 if (hasAnswer && q.type === 'file' && /^https:\/\//.test(String(answer))) {
-                    answerText = `<a href="${escapeHtml(String(answer))}" target="_blank" rel="noopener" style="color:#60a5fa;">View uploaded file &#8599;</a>`;
+                    answerText = `<a href="${escapeHtml(String(answer))}" target="_blank" rel="noopener" style="color:#b69cff;">View uploaded file &#8599;</a>`;
                 }
                 questionsHtml += `
                     <div class="gd-row stack"><span class="k">${escapeHtml(q.label)}</span><span class="v ${hasAnswer ? '' : 'empty'}">${answerText}</span></div>
@@ -7229,7 +7264,7 @@ async function fetchOpenRouterWithRetry(payload, { title = "CAB Admin System" } 
             const driveId = getDriveFileId(fileUrl);
             const clickHint = `<div style="color:var(--text-muted); font-size:0.75rem; margin-top:6px;">Click to enlarge</div>`;
 
-            let previewHtml = `<a href="${fileUrl}" target="_blank" style="color:#60a5fa; font-weight:bold; display:block; margin-bottom:8px;">📥 Download File ↗</a>`;
+            let previewHtml = `<a href="${fileUrl}" target="_blank" style="color:#b69cff; font-weight:bold; display:block; margin-bottom:8px;">📥 Download File ↗</a>`;
 
             if (isImage || driveId) {
                 previewHtml += `<img class="file-preview-trigger" src="${processImageUrl(fileUrl)}" title="Click to enlarge" style="max-width:100%; max-height:200px; border-radius:16px; border:1px solid rgba(255,255,255,0.2); object-fit:contain; cursor:zoom-in;" onerror="this.style.display='none'">${clickHint}`;
@@ -8127,7 +8162,7 @@ async function fetchOpenRouterWithRetry(payload, { title = "CAB Admin System" } 
     function getEmailDeliveryDisplay(status) {
         const map = {
             'pending':      { label: 'No Delivery Data Yet', color: '#8E8E93', icon: '⏱', bg: 'rgba(142, 142, 147, 0.1)' },
-            'sent':         { label: 'Sent',        color: '#60a5fa', icon: '📤', bg: 'rgba(96, 165, 250, 0.1)' },
+            'sent':         { label: 'Sent',        color: '#b69cff', icon: '📤', bg: 'rgba(182, 156, 255, 0.1)' },
             'deferred':     { label: 'Deferred',    color: '#fbbf24', icon: '⏳', bg: 'rgba(251, 191, 36, 0.1)' },
             'delivered':    { label: 'Delivered',    color: '#4ade80', icon: '✓',  bg: 'rgba(74, 222, 128, 0.1)' },
             'opened':       { label: 'Open',        color: '#4ade80', icon: '👁', bg: 'rgba(74, 222, 128, 0.15)' },
@@ -9894,7 +9929,7 @@ async function fetchOpenRouterWithRetry(payload, { title = "CAB Admin System" } 
             id: 'ai_license_scan',
             name: 'AI Food License Scanner',
             description: 'Scans uploaded food licenses via AI vision.',
-            icon: '🤖', color: '#60a5fa', defaultEnabled: true,
+            icon: '🤖', color: '#b69cff', defaultEnabled: true,
             settings: [
                 { key: 'timeout', label: 'Timeout (seconds)', type: 'number', default: 15, min: 5, max: 60 }
             ]
@@ -10300,7 +10335,7 @@ async function fetchOpenRouterWithRetry(payload, { title = "CAB Admin System" } 
                         <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
                             <span style="font-size:0.62rem; padding:3px 8px; border-radius:6px; background:rgba(167, 139, 250,0.15); color:#a78bfa; font-weight:600;">${triggerLabel}</span>
                             <span style="font-size:0.62rem; color:var(--text-muted);">→</span>
-                            <span style="font-size:0.62rem; padding:3px 8px; border-radius:6px; background:rgba(96, 165, 250,0.15); color:#60a5fa; font-weight:600;">${actionLabel}${delayText}</span>
+                            <span style="font-size:0.62rem; padding:3px 8px; border-radius:6px; background:rgba(182, 156, 255,0.15); color:#b69cff; font-weight:600;">${actionLabel}${delayText}</span>
                         </div>
                         ${a.config?.detail ? `<span style="font-size:0.68rem; color:var(--text-muted); display:block; margin-top:5px;">${a.config.detail}</span>` : ''}
                     </div>
@@ -11082,7 +11117,7 @@ async function fetchOpenRouterWithRetry(payload, { title = "CAB Admin System" } 
         const previewUrl = getStudentMarketsUrl();
         html += `<div style="display:flex; align-items:center; gap:12px; margin-bottom:18px; padding-bottom:14px; border-bottom:1px solid rgba(255,255,255,0.06);">
             <div class="fb-autosave-status" id="fbAutoSaveStatus" style="padding:0; flex:1;">All changes saved</div>
-            <a href="${previewUrl}" target="_blank" style="font-size:0.72rem; color:#60a5fa; text-decoration:none; padding:5px 12px; border:1px solid rgba(96, 165, 250,0.25); border-radius:8px; white-space:nowrap; flex-shrink:0;">&#8599; Preview site</a>
+            <a href="${previewUrl}" target="_blank" style="font-size:0.72rem; color:#b69cff; text-decoration:none; padding:5px 12px; border:1px solid rgba(182, 156, 255,0.25); border-radius:8px; white-space:nowrap; flex-shrink:0;">&#8599; Preview site</a>
         </div>`;
 
         // --- HERO / BACKGROUND section ---
@@ -11112,7 +11147,7 @@ async function fetchOpenRouterWithRetry(payload, { title = "CAB Admin System" } 
         const eventDesc = formConfig.eventDesc || '';
         const headerUrl = formConfig.headerUrl || '';
         html += `<div style="margin:14px 0;">`;
-        html += `<div style="font-size:0.58rem; color:rgba(96, 165, 250,0.8); font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:8px; display:flex; align-items:center; gap:6px;"><span style="flex:1; border-top:1px solid rgba(96, 165, 250,0.15); display:inline-block;"></span>FORM HEADER<span style="flex:1; border-top:1px solid rgba(96, 165, 250,0.15); display:inline-block;"></span></div>`;
+        html += `<div style="font-size:0.58rem; color:rgba(182, 156, 255,0.8); font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:8px; display:flex; align-items:center; gap:6px;"><span style="flex:1; border-top:1px solid rgba(182, 156, 255,0.15); display:inline-block;"></span>FORM HEADER<span style="flex:1; border-top:1px solid rgba(182, 156, 255,0.15); display:inline-block;"></span></div>`;
         html += `<div style="display:flex; flex-direction:column; gap:7px;">`;
         html += `<div>
             <label style="font-size:0.65rem;color:var(--text-muted);display:block;margin-bottom:3px;">Event Title <span style="opacity:0.6;">(shown when multiple markets are open at once)</span></label>
@@ -11185,7 +11220,7 @@ async function fetchOpenRouterWithRetry(payload, { title = "CAB Admin System" } 
 
             // --- Regular fields ---
             const dragAttrs = !isActive ? `draggable="true" ondragstart="fbDragStart(event,${i})" ondragover="fbDragOver(event,${i})" ondragleave="fbDragLeave(event)" ondrop="fbDrop(event,${i})" ondragend="fbDragEnd()"` : '';
-            html += `<div class="fb-field ${isActive ? 'fb-field-active' : ''}" ${dragAttrs} onclick="selectFormField(${i})" style="margin-bottom:4px; padding:12px 14px; border-radius:14px; border:1px solid ${isActive ? 'rgba(96, 165, 250,0.25)' : 'transparent'}; ${isActive ? 'background:rgba(96, 165, 250,0.03);' : ''} ${q.width === 'half' ? 'width:48%; display:inline-block; margin-right:2%; vertical-align:top;' : ''} ${condIndent}">`;
+            html += `<div class="fb-field ${isActive ? 'fb-field-active' : ''}" ${dragAttrs} onclick="selectFormField(${i})" style="margin-bottom:4px; padding:12px 14px; border-radius:14px; border:1px solid ${isActive ? 'rgba(182, 156, 255,0.25)' : 'transparent'}; ${isActive ? 'background:rgba(182, 156, 255,0.03);' : ''} ${q.width === 'half' ? 'width:48%; display:inline-block; margin-right:2%; vertical-align:top;' : ''} ${condIndent}">`;
             if (hasConditions && !isActive) {
                 const condLabels = q.conditions.map(cond => {
                     const cp = formConfig.questions[cond.parentIndex];
@@ -11246,7 +11281,7 @@ async function fetchOpenRouterWithRetry(payload, { title = "CAB Admin System" } 
 
                 if (q.type === 'checkbox_single') {
                     html += `<div style="display:flex; gap:10px; align-items:flex-start; color:var(--text-muted); font-size:0.85rem; padding:8px 12px; background:rgba(255,255,255,0.025); border-radius:10px; pointer-events:none; border:1px solid rgba(255,255,255,0.05);">
-                        <input type="checkbox" disabled style="width:16px; height:16px; margin-top:1px; accent-color:#60a5fa; flex-shrink:0;">
+                        <input type="checkbox" disabled style="width:16px; height:16px; margin-top:1px; accent-color:#b69cff; flex-shrink:0;">
                         <span style="line-height:1.4;">${escapeHtml(q.hint || q.label)}</span>
                     </div>`;
                 } else if (q.type === 'file') {
