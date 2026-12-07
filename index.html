@@ -8,8 +8,9 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>CAB Student Market Admin</title>
-    <link rel="icon" type="image/png" href="https://i.imgur.com/wR5HGeC.png" />
-    <link rel="apple-touch-icon" href="https://i.imgur.com/wR5HGeC.png" />
+    <link rel="icon" type="image/png" href="https://db.cabgcu.com/brand/va-icon.png" />
+    <link rel="apple-touch-icon" href="https://db.cabgcu.com/brand/va-icon.png" />
+    <link rel="preconnect" href="https://db.cabgcu.com" crossorigin />
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -224,7 +225,7 @@
 })();
 
 </script>
-    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 
     <style>
         :root {
@@ -232,7 +233,7 @@
             --app-bg: #131316;
             --card-bg: rgba(28, 28, 34, 0.68);
             --solid-bg: #1c1c22;
-            --modal-backdrop: linear-gradient(rgba(9, 9, 11, 0.4), rgba(9, 9, 11, 0.4)), #131316 url('https://i.imgur.com/APGH0Wv.png') center / cover no-repeat;
+            --modal-backdrop: linear-gradient(rgba(9, 9, 11, 0.4), rgba(9, 9, 11, 0.4)), #131316 url('https://db.cabgcu.com/brand/va-bg.jpg') center / cover no-repeat;
             --sidebar-bg: rgba(22, 22, 26, 0.6);
             --highlight-bg: rgba(255, 255, 255, 0.1);
             --inset-bg: rgba(12, 12, 16, 0.45);
@@ -324,7 +325,7 @@
            also stays put on iPhone; the tint keeps text on top readable. */
         #bg-container {
             position: fixed; inset: 0; z-index: -1; pointer-events: none;
-            background: #131316 url('https://i.imgur.com/APGH0Wv.png') center / cover no-repeat;
+            background: #131316 url('https://db.cabgcu.com/brand/va-bg.jpg') center / cover no-repeat;
         }
         #bg-container::after { content: ''; position: absolute; inset: 0; background: rgba(19, 19, 22, 0.25); }
 
@@ -1511,7 +1512,7 @@
 <!-- LOGIN SCREEN -->
 <div id="login-screen">
     <div class="login-card">
-        <img src="https://i.imgur.com/p2qZOL5.png" alt="CAB" style="height: 60px; margin-bottom: 20px;">
+        <img src="https://db.cabgcu.com/brand/va-logo.png" alt="CAB" style="height: 60px; margin-bottom: 20px;">
         <h2 style="margin: 0 0 8px; font-size: 22px; font-weight: 700;">Market Admin</h2>
         <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 30px;">Login with your staff account or master admin password.</p>
         
@@ -1984,7 +1985,7 @@
     <!-- SIDEBAR -->
     <aside class="sidebar">
         <div class="side-brand">
-            <img src="https://i.imgur.com/p2qZOL5.png" alt="CAB">
+            <img src="https://db.cabgcu.com/brand/va-logo.png" alt="CAB">
             <div><div class="t">Student Market</div><div class="s">Canyon Activities Board</div></div>
         </div>
         <div class="side-event">
@@ -2021,7 +2022,7 @@
             <div class="header-actions">
                 <button class="btn-action" onclick="openCustomEmailModal()"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="lbl">Custom email</span></button>
                 <button class="icon-btn desk" title="Check in" onclick="toggleView('scan')"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg></button>
-                <div class="header-avatar" title="CAB"><img src="https://i.imgur.com/p2qZOL5.png" alt="CAB"></div>
+                <div class="header-avatar" title="CAB"><img src="https://db.cabgcu.com/brand/va-logo.png" alt="CAB"></div>
             </div>
         </header>
 
@@ -4564,9 +4565,8 @@ async function fetchOpenRouterWithRetry(payload, { title = "CAB Admin System" } 
             console.error("Could not load API keys", error);
         }
 
-        await loadAutomationsConfig();
-        await loadStrikeOverrides();
-        await loadManualStrikes();
+        // Speed: three independent settings reads at once
+        await Promise.all([loadAutomationsConfig(), loadStrikeOverrides(), loadManualStrikes()]);
         updateCabbieVisibility();
         if (BREVO_API_KEY) testBrevoApiAccess();
         if (isAdminUser && GMAIL_SCRIPT_URL) mailRefreshUnreadCount();
@@ -5035,12 +5035,34 @@ async function fetchOpenRouterWithRetry(payload, { title = "CAB Admin System" } 
         } catch (e) { await refreshData(null, true); } finally { _lightBusy = false; }
     }
 
+    // Every vendor column EXCEPT email_html_content (the saved copy of each sent email, about 6 MB
+    // of the 7 MB vendor list). That one is loaded only when "view sent email" is clicked.
+    const VENDOR_LIST_COLS = 'id,event_id,first_name,last_name,preferred_email,gcu_email,phone,student_id,year,description,link,availability,needs_power,past_vendor,communication_method,additional_comments,agreements_checked,custom_answers,food_license,food_license_link,status,created_at,checked_in_at,attendance_confirmed,power_confirmed,internal_notes,email_sent,email_sent_at,email_sent_event_id,email_delivery_status,email_subject,email_tracking_token,brevo_message_id,sms_status,sms_sent_at,sms_error';
+
+    // Strike badges + past-approval history for the active market, loaded after the table is shown.
+    let _derivedSeq = 0;
+    async function loadDerivedVendorData(forId) {
+        const seq = ++_derivedSeq;
+        try { await Promise.all([calculateStrikes(), calculatePastApprovals()]); }
+        catch (e) { console.error('Strike/past-approval lookup failed:', e); return; }
+        if (seq !== _derivedSeq || currentData.activeId !== forId) return; // a newer load or market switch took over
+        renderAfterLocalChange();
+    }
+
     async function refreshData(eventId = null, silent = false) {
         if (!silent) document.getElementById('loader').style.display = 'flex';
         let activeId = eventId || localStorage.getItem('marketEventId');
 
         // Load Public URL
-        const { data: urlData } = await _supabase.from('secrets').select('value').eq('name', 'PUBLIC_APP_URL').maybeSingle();
+        // Speed: the five independent startup reads go out together instead of one after another.
+        const _readSecret = (n) => _supabase.from('secrets').select('value').eq('name', n).maybeSingle();
+        const [{ data: urlData }, { data: eventsData, error: eventErr }, { data: customData }, formCfgRes, tplLibRes] = await Promise.all([
+            _readSecret('PUBLIC_APP_URL'),
+            _supabase.from('events').select('*'),
+            _readSecret('MARKET_CUSTOM_TEMPLATES'),
+            _readSecret('MARKET_FORM_CONFIG_V8'),
+            _readSecret('MARKET_EMAIL_TEMPLATES_LIBRARY')
+        ]);
         let publicUrlStr = "";
         if (urlData && urlData.value) {
             publicUrlStr = urlData.value;
@@ -5049,7 +5071,7 @@ async function fetchOpenRouterWithRetry(payload, { title = "CAB Admin System" } 
         }
         
         // Load Events
-        const { data: eventsData, error: eventErr } = await _supabase.from('events').select('*');
+        // (events were read above, together with the settings)
         
         if (eventErr || !eventsData || eventsData.length === 0) {
             currentData.allEvents = [];
@@ -5108,14 +5130,14 @@ async function fetchOpenRouterWithRetry(payload, { title = "CAB Admin System" } 
         localStorage.setItem('marketEventId', activeId);
 
         // Fetch CUSTOM templates stored securely in secrets
-        const { data: customData } = await _supabase.from('secrets').select('value').eq('name', 'MARKET_CUSTOM_TEMPLATES').maybeSingle();
+        // (custom templates were read above)
         let customTemplatesMap = {};
         if (customData && customData.value) {
             try { customTemplatesMap = JSON.parse(customData.value); } catch(e){}
         }
 
         // Load Vendors for this event (Sorted ascending so #1 is at the top)
-        const { data: vendorsData, error: vendorErr } = await _supabase.from('vendors').select('*').eq('event_id', activeId).order('created_at', { ascending: true });
+        const { data: vendorsData, error: vendorErr } = await _supabase.from('vendors').select(VENDOR_LIST_COLS).eq('event_id', activeId).order('created_at', { ascending: true });
 
         if (vendorsData) {
             const vendorsWithStatus = vendorsData.filter(v => v.email_delivery_status);
@@ -5226,9 +5248,11 @@ async function fetchOpenRouterWithRetry(payload, { title = "CAB Admin System" } 
             customBody: customTemplatesMap[activeId]?.body || DEFAULTS.custom.body,
         };
         
-        // Calculate the strikes before updating stats and rendering
-        await calculateStrikes();
-        await calculatePastApprovals();
+        // Speed: draw the table first. Strike and past-approval badges are looked up right after
+        // (both at once), then the table redraws with them. On a market switch or first load the old
+        // badges are cleared so another market's badges never show.
+        if (eventId || isInitialLoad) { window.vendorStrikes = {}; window.vendorPastApprovals = {}; }
+        const _derivedFor = activeId;
         await checkScheduledAutomations();
         updateStats();
         buildCategoryDropdown();
@@ -5242,8 +5266,8 @@ async function fetchOpenRouterWithRetry(payload, { title = "CAB Admin System" } 
         
         loadTemplateToEditor();
         loadFormConfig(); // Guarantee form status UI updates whenever active market changes
-        await loadFormBuilderConfig();
-        await loadEmailTemplateLibrary();
+        await loadFormBuilderConfig(formCfgRes);
+        await loadEmailTemplateLibrary(tplLibRes);
 
         if (isInitialLoad && eventsData.length > 0) {
             const savedFilter = localStorage.getItem('marketLastFilter') || 'inbox';
@@ -5275,6 +5299,7 @@ async function fetchOpenRouterWithRetry(payload, { title = "CAB Admin System" } 
         if (!silent) document.getElementById('loader').style.display = 'none';
 
         lastFullRefreshAt = Date.now();
+        loadDerivedVendorData(_derivedFor);
         // Kick off the AI background queue silently
         processAIQueue();
     }
@@ -5862,7 +5887,7 @@ async function fetchOpenRouterWithRetry(payload, { title = "CAB Admin System" } 
         }
 
         const { data, error } = await _supabase.from('vendors')
-            .select('*')
+            .select(VENDOR_LIST_COLS)
             .gte('created_at', isoDate)
             .order('created_at', { ascending: false });
 
@@ -6006,7 +6031,7 @@ async function fetchOpenRouterWithRetry(payload, { title = "CAB Admin System" } 
         note.textContent = `From the question: "${questions[0].label}"`;
         document.getElementById('loader').style.display = 'flex';
         try {
-            let query = _supabase.from('vendors').select('*').order('created_at', { ascending: false });
+            let query = _supabase.from('vendors').select(VENDOR_LIST_COLS).order('created_at', { ascending: false });
             const months = parseInt(document.getElementById('revenueRange').value, 10);
             if (months) {
                 const since = new Date();
@@ -8262,10 +8287,18 @@ async function fetchOpenRouterWithRetry(payload, { title = "CAB Admin System" } 
         return { htmlContent, subject: parsedSubj };
     }
 
-    function openEmailPreviewModal(vendorId) {
+    async function openEmailPreviewModal(vendorId) {
         const vendor = currentData.vendors.find(v => v.id === vendorId);
         if (!vendor) return;
 
+        // The saved email copy is no longer loaded with the vendor list; fetch it now (once per vendor).
+        if (vendor.email_html_content === undefined) {
+            try {
+                const { data: saved } = await _supabase.from('vendors').select('email_html_content,email_subject').eq('id', vendorId).maybeSingle();
+                vendor.email_html_content = (saved && saved.email_html_content) || null;
+                if (saved && saved.email_subject && !vendor.email_subject) vendor.email_subject = saved.email_subject;
+            } catch (e) { /* fall through to the regenerated preview below */ }
+        }
         let html = vendor.email_html_content;
         let subject = vendor.email_subject;
 
@@ -9395,9 +9428,9 @@ async function fetchOpenRouterWithRetry(payload, { title = "CAB Admin System" } 
     // Format: { templates: { id: { name, subj, body } }, defaults: { approved: id, denied: id, power: id, power_denied: id } }
     let emailTemplateLibrary = { templates: {}, defaults: {} };
 
-    async function loadEmailTemplateLibrary() {
+    async function loadEmailTemplateLibrary(prefetched) {
         try {
-            const { data } = await _supabase.from('secrets').select('value').eq('name', 'MARKET_EMAIL_TEMPLATES_LIBRARY').maybeSingle();
+            const { data } = prefetched || await _supabase.from('secrets').select('value').eq('name', 'MARKET_EMAIL_TEMPLATES_LIBRARY').maybeSingle();
             if (data?.value) {
                 emailTemplateLibrary = JSON.parse(data.value);
                 if (!emailTemplateLibrary.templates) emailTemplateLibrary.templates = {};
@@ -10829,9 +10862,9 @@ async function fetchOpenRouterWithRetry(payload, { title = "CAB Admin System" } 
     }
 
     // --- FORM BUILDER ENGINE ---
-    async function loadFormBuilderConfig() {
+    async function loadFormBuilderConfig(prefetched) {
         try {
-            const { data } = await _supabase.from('secrets').select('value').eq('name', 'MARKET_FORM_CONFIG_V8').maybeSingle();
+            const { data } = prefetched || await _supabase.from('secrets').select('value').eq('name', 'MARKET_FORM_CONFIG_V8').maybeSingle();
             if (data?.value) {
                 let p = JSON.parse(data.value);
                 formConfig.headerUrl = p.headerUrl || "";
